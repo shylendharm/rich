@@ -35,3 +35,13 @@ def test_variant():
 def test_variant_non_default():
     render_result = render(Emoji("warning", variant="emoji"))
     assert render_result == "⚠" + "\ufe0f"
+
+
+def test_replace_ipv6_not_converted_to_emoji():
+    # Issue #4274: IPv6 addresses containing ':100:' or other hex segments must not be converted to emojis
+    assert Emoji.replace("2001:1458:202:3::100:32") == "2001:1458:202:3::100:32"
+    assert Emoji.replace("2001:db8::100:1") == "2001:db8::100:1"
+    assert (
+        Emoji.replace("http://[2001:1458:202:3::100:32]:8080")
+        == "http://[2001:1458:202:3::100:32]:8080"
+    )
